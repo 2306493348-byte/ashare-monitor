@@ -1,5 +1,7 @@
 name: A-share news and social checks
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
   schedule:
     - cron: '2-57/5 * * * *'
