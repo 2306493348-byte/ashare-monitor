@@ -1,33 +1,32 @@
-# A股消息后台定时器
+# A股每日复盘
 
-本仓库只放固定公开服务的定时检查程序，不存放微博Cookie、手机设备Key或绑定码。
+公开行情、上涨股票成交占比、板块排行、微博具体讨论与财经新闻。
 
-## 给使用者
+**使用入口：https://2306493348-byte.github.io/ashare-monitor/**
 
-无需GitHub账号，也无需安装Python或采集程序。
+使用者不需要 GitHub 账号或本地 Python。iPhone 用 Safari 打开后添加到主屏幕；电脑可保存网址快捷方式。手机通知单独由 Bark 接收，首次连接后无需保持网页打开。
 
-- 看板：https://ashare-daily-review-sylvia-20261206.office809785.chatgpt.site
-- 微博具体讨论与新闻：https://ashare-pulse-alerts-20261206.office809785.chatgpt.site/pulse
-- iPhone通知绑定：https://ashare-pulse-alerts-20261206.office809785.chatgpt.site/setup
+## 数据与运行
 
-手机用Safari打开看板，点分享→添加到主屏幕→添加。电脑将同一个网址加入收藏夹。网页读取同一份云端数据，不依赖维护者电脑开机。
+- 范围为沪深 A 股，行业参与率采用 31 个一级行业。指数、涨停池与资金分别保留来源口径。
+- 收盘行情由既有采集服务每个交易日 16:10、17:10 保存；静态站同步已有记录。缺失日期不补造。
+- 工作流目标每 5 分钟检查新闻并发布同源公开快照；社媒仅在确认开市的交易时段请求。网页每 5 分钟读取本站快照。
+- 网页显示采集时间、行情日期和本站发布时间。网络或源异常保留有日期的上次记录，并显示提示，不把旧数据称为实时数据。
+- 社媒为有限公开财经流、关键词搜索与热榜样本，不代表平台全量。网友观点未经核实。
+- 新闻规则筛选与标题去重，不能承诺覆盖全部突发新闻或秒级送达。接收设备必须单独连接并实际收到测试通知。
 
-如需手机新闻提醒：在男朋友自己的iPhone安装Bark并允许通知，复制Bark默认推送地址，在上方绑定页填写维护者私下提供的一次性绑定码和Bark地址，再点击绑定并发送测试通知。必须确认手机实际收到测试。不要把Bark地址、微博会话或绑定码提交到本仓库。
+GitHub 官方说明：定时作业可能延迟或丢弃；公开仓库 60 天无活动可能自动停用定时运行。维护者应检查自然 `schedule` 记录与站内采集时间，不能用手动运行替代自然调度验收。参见[官方调度说明](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)。
 
-## 后台运行
+## 安全边界
 
-- 新闻目标每5分钟检查一次，按固定来源和服务端规则去重筛选。
-- 社媒仅在北京时间交易窗口且腾讯指数确认当日开市时检查；具体讨论缓存5分钟、大众热榜缓存30分钟。
-- GitHub Actions定时运行会有延迟或遗漏，不能承诺每5分钟准点，也不能保证覆盖所有市场突发事件。
-- 收盘行情使用主看板独立的16:10采集、17:10补采任务，与本仓库不同。
-- 2026-12-06已部署工作流，第一次手动云端运行成功；自然定时运行与手机实际送达需分别验收。
+仅发布明确允许的公开字段。仓库、快照和网页不包含微博会话、通知设备地址、绑定码或私有环境变量。
 
-## 维护者
+工作流仅对本仓库 main 生效；构建作业只读源码、不保存 Git 凭据，部署作业仅有 Pages 发布和 OIDC 权限。所有外部 Actions 固定到完整提交。Dependabot 与 CodeQL 用于持续提示问题，不自动合并未知修改，也不保证没有漏洞。
 
-在Actions中打开“A-share news and social checks”查看运行结果，必要时Run workflow手动检查。日志中deviceBound为false说明尚未绑定手机。已配置微博失效、新闻来源全部失败或推送报错时作业失败。
+构建入口为 `python3 monitor.py` 和 `python3 publish_snapshot.py`。仓库根目录须包含 `index.html`、manifest 与图标。发布目录 `public/` 为生成物，不需提交。
 
-公开仓库连续60天无活动可能自动停用定时任务，需按GitHub页面提示重新启用。不要用无意义提交规避。免费公共标准runner的适用条件以GitHub当前条款为准；本仓库没有购买服务。
+## 验收记录（2026-12-07）
 
-官方说明：
-- https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule
-- https://docs.github.com/en/billing/concepts/product-billing/github-actions
+公开站首次部署运行 [47675363623](https://github.com/2306493348-byte/ashare-monitor/actions/runs/47675363623) 成功；国内三大运营商多地节点取得页面与数据 HTTP 200，仍有个别节点异常，不能保证所有网络。首次自然调度与接收设备实收分别验收，不因部署成功自动视为完成。
+
+这是网页应用，未提交 App Store，也未接入收费。公开展示或商业使用行情、社媒内容前须自行核实来源授权与适用规则。

@@ -99,6 +99,8 @@ def main():
     target.mkdir(exist_ok=True)
     source = Path('web/index.html') if Path('web/index.html').exists() else Path('index.html')
     shutil.copyfile(source, target / 'index.html')
+    for name in ('manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'):
+        shutil.copyfile(source.parent / name, target / name)
     (target / 'data.json').write_text(json.dumps(result, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     print(json.dumps({'publicSnapshotWritten': True, 'marketRecords': len(market['daily']),
                       'weiboSample': len(social.get('posts', [])),
