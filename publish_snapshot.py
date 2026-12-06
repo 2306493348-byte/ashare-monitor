@@ -10,6 +10,21 @@ from monitor import BASE, trading_window, TZ
 MAIN = 'https://ashare-daily-review-sylvia-20261206.office809785.chatgpt.site'
 PUBLISHED = 'https://2306493348-byte.github.io/ashare-monitor/data.json'
 MARKET_KEYS = ('daily', 'boards', 'indices', 'limits', 'sector_stats')
+FIELDS = {
+    'daily': ('date', 'collectedAt', 'volume', 'amount', 'upVolume', 'upAmount',
+              'upVolumeShare', 'upAmountShare', 'mainNet', 'positiveNet', 'negativeNet',
+              'upCount', 'downCount', 'flatCount', 'limitCount', 'limitDownCount',
+              'brokenCount', 'maxConsecutive', 'universe', 'traded', 'inactive'),
+    'boards': ('date', 'kind', 'code', 'name', 'change', 'mainNet', 'amount'),
+    'indices': ('date', 'symbol', 'name', 'close', 'change', 'sourceAt', 'provider'),
+    'limits': ('date', 'code', 'name', 'change', 'industry', 'consecutive'),
+    'sector_stats': ('date', 'code', 'name', 'volume', 'upVolume', 'upVolumeShare',
+                     'memberCount', 'sourceUrl'),
+}
+
+
+def pick(row, fields):
+    return {key: row.get(key) for key in fields}
 
 
 def read(url):
@@ -20,7 +35,8 @@ def read(url):
 
 def market_snapshot(value):
     queries = value.get('queries', {})
-    result = {key: queries.get(key, {}).get('rows', []) for key in MARKET_KEYS}
+    result = {key: [pick(row, FIELDS[key]) for row in queries.get(key, {}).get('rows', [])]
+              for key in MARKET_KEYS}
     if not result['daily']:
         raise ValueError('No verified market records')
     for row in result['daily']:
@@ -63,16 +79,20 @@ def main():
             social = {'weibo': {key: wb.get(key) for key in
                                ('configured', 'status', 'observedAt', 'message', 'channels')},
                       'posts': [{key: row.get(key) for key in fields} for row in wb.get('posts', [])],
-                      'platforms': raw.get('platforms', []),
-                      'topics': raw.get('topics', []),
+                      'platforms': [pick(row, ('id', 'name', 'status', 'kind', 'url',
+                                              'observedAt', 'total', 'matches', 'heatScore'))
+                                    for row in raw.get('platforms', [])],
                       'hotlistObservedAt': raw.get('hotlistObservedAt')}
         except Exception:
             if social is None:
                 social = {'weibo': {'status': 'unavailable', 'configured': False}, 'posts': []}
             warnings.append('社媒同步失败，未成功的来源不按热度零计算。')
     # Explicit allowlist: no session, device address, invite, identity or environment data.
-    news_public = {key: news.get(key) for key in
-                   ('observedAt', 'items', 'sources', 'notificationsConfigured', 'threshold', 'policy')}
+    news_public = pick(news, ('observedAt', 'notificationsConfigured', 'threshold', 'policy'))
+    news_public['items'] = [pick(row, ('title', 'url', 'publishedAt', 'source', 'score', 'reason'))
+                            for row in news.get('items', [])]
+    news_public['sources'] = [pick(row, ('name', 'url', 'status', 'observedAt'))
+                              for row in news.get('sources', [])]
     result = {'schemaVersion': 1, 'publishedAt': dt.datetime.now(dt.timezone.utc).isoformat(),
               'market': market, 'social': social, 'news': news_public, 'warnings': warnings}
     target = Path('public')
