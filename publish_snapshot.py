@@ -3,6 +3,7 @@ import datetime as dt
 import json
 from pathlib import Path
 import shutil
+import time
 import urllib.error
 import urllib.request
 from monitor import BASE, trading_window, TZ
@@ -28,7 +29,9 @@ def pick(row, fields):
 
 
 def read(url):
-    request = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+    separator = '&' if '?' in url else '?'
+    request = urllib.request.Request(url + separator + '_sync=' + str(time.time_ns()),
+                                     headers={'User-Agent': 'Mozilla/5.0', 'Cache-Control': 'no-cache, no-store'})
     with urllib.request.urlopen(request, timeout=65) as response:
         return json.load(response)
 
