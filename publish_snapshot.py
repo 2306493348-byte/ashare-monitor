@@ -48,6 +48,18 @@ def market_snapshot(value):
     return result
 
 
+def social_refresh_due(social, now):
+    if social is None:
+        return True
+    observed = social.get('weibo', {}).get('observedAt') or social.get('hotlistObservedAt')
+    try:
+        source_time = dt.datetime.fromisoformat(observed.replace('Z', '+00:00'))
+        stale = (now - source_time).total_seconds() >= 1800
+    except (AttributeError, TypeError, ValueError):
+        stale = True
+    return stale and trading_window(now)
+
+
 def main():
     old = {}
     try:
@@ -70,7 +82,7 @@ def main():
         news = old['news']
         warnings.append('新闻同步失败，显示上次采集时间，不把旧数据当作最新。')
     social = old.get('social')
-    if social is None or trading_window(dt.datetime.now(TZ)):
+    if social_refresh_due(social, dt.datetime.now(TZ)):
         try:
             raw = read(BASE + '/api/social')
             wb = raw.get('weibo', {})
@@ -83,6 +95,8 @@ def main():
                                               'observedAt', 'total', 'matches', 'heatScore'))
                                     for row in raw.get('platforms', [])],
                       'hotlistObservedAt': raw.get('hotlistObservedAt')}
+            if wb.get('configured') and wb.get('status') not in ('ok', 'partial'):
+                warnings.append('微博只读连接暂不可用，请核对讨论区状态与实际采集时间。')
         except Exception:
             if social is None:
                 social = {'weibo': {'status': 'unavailable', 'configured': False}, 'posts': []}

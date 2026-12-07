@@ -40,18 +40,8 @@ def main():
                      ensure_ascii=False))
     if not available or news['pushErrors']:
         raise RuntimeError('News sources or push delivery need attention')
-    # Call during trading; discussions cache for 5 minutes, general hotlists for 30 minutes.
-    if trading_window(dt.datetime.now(TZ)):
-        social = read('social')
-        weibo = social.get('weibo', {})
-        print(json.dumps({'socialObservedAt': social['observedAt'],
-                          'availablePlatforms': social['availablePlatforms'],
-                          'weiboConfigured': weibo.get('configured', False),
-                          'weiboStatus': weibo.get('status')}, ensure_ascii=False))
-        if not social['availablePlatforms']:
-            raise RuntimeError('All social sources are unavailable')
-        if weibo.get('configured') and weibo.get('status') not in ('ok', 'partial'):
-            raise RuntimeError('Configured Weibo connection needs attention')
+    # Social refresh and its status belong to the snapshot publisher / external clock.
+
 
 
 if __name__ == '__main__':
