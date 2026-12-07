@@ -1,8 +1,20 @@
 name: A-share news and social checks
+run-name: A-share · ${{ github.event_name }} · ${{ inputs.trigger_origin || 'native' }} · ${{ inputs.cycle_id || github.run_number }}
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      trigger_origin:
+        description: Trigger source for audit only
+        type: choice
+        options: [manual, external-scheduler]
+        default: manual
+      cycle_id:
+        description: External clock cycle for audit only
+        type: string
+        required: false
+        default: ''
   schedule:
     - cron: '3,8,13,18,23,28,33,38,43,48,53,58 * * * *'
 permissions: {}
